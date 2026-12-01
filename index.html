@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: #111827;
+    }
+    p.sub {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: #2563eb;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .row > div {
+      flex: 1;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .result-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 600;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      word-break: break-word;
+    }
+    .error {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Smart Calculator</h1>
+    <p class="sub">Basic operations, Average &amp; Percentage</p>
+
+    <label for="mode">Operation chunein</label>
+    <select id="mode" onchange="toggleInputs()">
+      <option value="add">Plus (+)</option>
+      <option value="sub">Minus (-)</option>
+      <option value="mul">Multiply (*)</option>
+      <option value="div">Divide (/)</option>
+      <option value="avg">Average</option>
+      <option value="pct">Percentage (%)</option>
+    </select>
+
+    <div id="multi-box">
+      <label for="nums">Numbers (comma se alag karein)</label>
+      <input id="nums" type="text" placeholder="e.g. 10, 20, 30" />
+    </div>
+
+    <div id="pct-box" class="row" style="display: none;">
+      <div>
+        <label for="part">Part / Marks</label>
+        <input id="part" type="number" step="any" placeholder="e.g. 450" />
+      </div>
+      <div>
+        <label for="whole">Total / Out Of</label>
+        <input id="whole" type="number" step="any" placeholder="e.g. 500" />
+      </div>
+    </div>
+
+    <button type="button" onclick="calculate()">Calculate</button>
+
+    <div id="result" class="result-box">Result yahan dikhega</div>
+  </div>
+
+  <script>
+    function toggleInputs() {
+      const mode = document.getElementById("mode").value;
+      const multiBox = document.getElementById("multi-box");
+      const pctBox = document.getElementById("pct-box");
+      if (mode === "pct") {
+        multiBox.style.display = "none";
+        pctBox.style.display = "flex";
+      } else {
+        multiBox.style.display = "block";
+        pctBox.style.display = "none";
+      }
+    }
+
+    function showResult(msg, isError = false) {
+      const box = document.getElementById("result");
+      box.textContent = msg;
+      box.className = isError ? "result-box error" : "result-box";
+    }
+
+    function calculate() {
+      const mode = document.getElementById("mode").value;
+
+      if (mode === "pct") {
+        const part = parseFloat(document.getElementById("part").value);
+        const whole = parseFloat(document.getElementById("whole").value);
+        if (Number.isNaN(part) || Number.isNaN(whole)) {
+          return showResult("Kripya Part aur Total dono numbers likhein.", true);
+        }
+        if (whole === 0) {
+          return showResult("Total zero (0) nahi ho sakta.", true);
+        }
+        const pct = (part / whole) * 100;
+        return showResult(`Percentage: ${Number(pct.toFixed(4))}%`);
+      }
+
+      const raw = document.getElementById("nums").value.trim();
+      if (!raw) {
+        return showResult("Kripya numbers likhein (e.g. 10, 20, 30).", true);
+      }
+
+      const parts = raw.split(",").map(s => s.trim()).filter(Boolean);
+      const nums = parts.map(Number);
+
+      if (nums.length === 0 || nums.some(n => Number.isNaN(n))) {
+        return showResult("Sirf valid numbers comma se alag karke likhein.", true);
+      }
+
+      if (mode === "add") {
+        const total = nums.reduce((a, b) => a + b, 0);
+        showResult(`Plus (+): ${Number(total.toFixed(6))}`);
+      } else if (mode === "sub") {
+        const res = nums.slice(1).reduce((a, b) => a - b, nums[0]);
+        showResult(`Minus (-): ${Number(res.toFixed(6))}`);
+      } else if (mode === "mul") {
+        const res = nums.reduce((a, b) => a * b, 1);
+        showResult(`Multiply (*): ${Number(res.toFixed(6))}`);
+      } else if (mode === "div") {
+        let res = nums[0];
+        for (let i = 1; i < nums.length; i++) {
+          if (nums[i] === 0) {
+            return showResult("Zero (0) se divide nahi ho sakta.", true);
+          }
+          res /= nums[i];
+        }
+        showResult(`Divide (/): ${Number(res.toFixed(6))}`);
+      } else if (mode === "avg") {
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const avg = sum / nums.length;
+        showResult(`Average (${nums.length} numbers): ${Number(avg.toFixed(4))}`);
+      }
+    }
+  </script>
+</body>
+</html>
